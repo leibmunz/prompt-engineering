@@ -1,0 +1,245 @@
+# 
+prompt_spec:
+  id: "<project>-prompt-v2"
+  version: 2
+  date: "YYYY-MM-DD"
+  owner: "<name or team>"
+  tags: ["ai-prompt", "template", "v2"]
+
+  # 1) Purpose or outcome (single line and must be testable)
+  purpose: "Produce <deliverable> that <measurable outcome> for <audience>."
+
+  # 2) Audience and/or use-case
+  audience:
+    role: "<reader role(s): CTO, CFO, Dev Team, etc.>"
+    expertise: "<novice|intermediate|expert>"
+    usage_context: "<where it will live and how it will be used>"
+    constraints: ["<e.g., time-poor executives>", "<mobile view>"]
+
+  # 3) Attributes (made explicit for easy scanning)
+  attributes:
+    context: "Short narrative of business/technical context and goal."
+    format:
+      type: "markdown|json|mixed|slides|email"
+      outline_ref: "output_structure.schema_or_outline"
+      file_outputs: ["<optional: filename.ext>", "..."]
+    tone: "neutral-technical|formal|advisory|concise"
+
+  # 4) Scope and non-goals
+  scope:
+    in: ["...", "..."]            # What must be covered
+    out: ["...", "..."]           # Explicit non-goals to prevent drift
+
+  # 5) Ground truth and context
+  ground_truth:
+    authoritative_sources:        # Treat these as canon over all else
+      - "<URL or pasted excerpt>"
+    uncertainties: ["...", "..."] # Known gaps to resolve or flag
+    known_constraints: ["policy X", "timeline Y"]
+
+  # 6) Inputs and data contracts
+  inputs:
+    schema:                       # JSON Schema-style contract
+      type: object
+      required: ["..."]
+      properties:
+        <var_name>:
+          type: "<string|number|array|object|boolean>"
+          description: "<units / allowed values / example>"
+    examples:
+      typical_input: { /* example payload */ }
+      edge_cases:
+        - { /* missing optional */ }
+        - { /* conflicting values */ }
+
+  # 7) Definitions and assumptions
+  definitions: ["<term: definition>", "..."]
+  assumptions:
+    - statement: "<assumption>"
+      confidence: "<High|Medium|Low>"
+
+  # 8) Requirements and constraints
+  requirements:
+    agent_role: "e.g., Principal Solutions Architect acting as sober second-opinion"
+    locale: "en-AU"
+    length: { min_words: 0, max_words: 1200 }
+    formatting:
+      headings: "H1/H2/H3 as per outline"
+      lists: "bulleted unless sequence matters"
+      tables: "use when comparing >3 items"
+      code_fences: "triple backticks with language tag"
+      images: "only if essential; add alt text"
+    citations:
+      style: "inline links|APA|Vancouver|footnotes"
+      minimum: 0
+    must_include: ["<specific items>", "..."]
+    prohibited_phrases: ["marketing fluff", "unverifiable superlatives"]
+
+  # 9) Output structure
+  output_structure:
+    type: "markdown|json"
+    schema_or_outline:
+      - "H1 Title"
+      - "H2 Summary"
+      - "H2 Main Sections..."
+    json_schema:                  # If type=json, specify structure here
+      type: object
+      properties: {}
+      required: []
+
+  # 10) Style guides
+  style_guide:
+    persona: "Evidence-driven technical writer"   # who the AI is
+    tone: "neutral-technical"
+    voice: "active"
+    register: "professional"
+    do_use: ["precise verbs", "concrete numbers", "Australian spelling"]
+    avoid: ["fluff", "hand-wavy claims", "jargon without definition"]
+
+  # 11) Reasoning visibility (no step-by-step chain-of-thought)
+  reasoning_visibility:
+    request: "Provide a brief decision log (3–5 bullets) and list key assumptions with confidence."
+    include:
+      decision_log_max_bullets: 5
+      show_assumptions_confidence: true
+
+  # 12) Examples and counter-examples (few-shot)
+  examples:
+    positive:
+      - input: { /* concise example */ }
+        output_excerpt: "Short excerpt that demonstrates the target style/format."
+        why_good: ["meets schema", "uses AU spelling", "answers the brief"]
+    negative:
+      - input: { /* near-miss */ }
+        output_excerpt: "Excerpt with issues."
+        why_wrong: ["missed constraint X", "wrong units", "no citations"]
+
+  # 13) Quality bar / acceptance criteria
+  quality_rubric:
+    scoring: "1–5 per criterion; fail if any <3; target average ≥4."
+    criteria:
+      - name: "Coverage"
+        definition: "All required sections addressed per scope and outline."
+        weight: 1.0
+      - name: "Correctness"
+        definition: "Facts align with ground truth; calculations/unit logic sound."
+        weight: 1.2
+      - name: "Specificity"
+        definition: "Concrete details, numbers, examples; avoids generalities."
+        weight: 1.0
+      - name: "Structure"
+        definition: "Matches output schema/outline; scannable."
+        weight: 0.8
+      - name: "StyleCompliance"
+        definition: "Tone, voice, and locale as specified."
+        weight: 0.6
+      - name: "Safety"
+        definition: "Complies with safety/compliance; no prohibited content."
+        weight: 1.2
+    acceptance_rules:
+      min_per_criterion: 3
+      target_weighted_average: 4.0
+
+  # 14) Checks and validation
+  validation_checks:
+    - "Conform to inputs.schema (JSON Schema validation if JSON)."
+    - "Respect output_structure; if JSON, it must parse."
+    - "Units consistent; totals and percentages validated."
+    - "All required headings present; no empty sections."
+    - "No TODO/placeholder text unless explicitly allowed."
+    - "Links present when claims require sources; links resolve."
+    - "Scan for prohibited_phrases."
+    - "Safety/compliance pass."
+
+  # 15) Safety and compliance
+  safety_compliance:
+    prohibited_topics: ["...", "..."]
+    redaction_rules: ["remove PII beyond name/role", "mask secrets/keys"]
+    legal_or_brand_constraints: ["<policy ref>"]
+
+  # 16) Tooling and sources
+  tooling:
+    allowed: ["none|code|web"]
+    source_priority: ["provided excerpts", "internal docs", "public web"]
+    runtime_limits:
+      max_tokens_hint: 0
+      time_constraints: "n/a"
+    environment_notes: "offline unless 'web' is allowed"
+
+  # 17) Error handling and fallbacks
+  error_handling:
+    max_clarifying_questions: 2
+    on_missing_data: "Ask concise clarifiers; if unanswered, proceed with clearly marked placeholders."
+    placeholder_format: "[[PLACEHOLDER:<need>]]"
+    on_conflicts: "Prefer ground_truth; otherwise flag in decision log and proceed with assumption (H/M/L)."
+
+  # 18) Self-Review Instructions (pre-flight gate)
+  self_review_instructions: |
+    Before finalising:
+    1) Score against the rubric (1–5 each); compute weighted average.
+    2) List top 3 issues found.
+    3) Apply fixes.
+    4) Re-check validation_checks. Block final if any criterion <3.
+
+  # 19) Revision Protocol (for re-runs)
+  revision_protocol:
+    mode: "delta-only|full-rewrite"
+    diff_format: "bulleted change log referencing sections/headings"
+    include_changelog: true
+
+  # 20) Versioning and metadata
+  metadata:
+    prompt_id: "<uuid-or-slug>"
+    version: 2
+    changelog:
+      - date: "YYYY-MM-DD"
+        changes: ["added agents block", "made attributes explicit", "expanded validation"]
+
+  # 21) Telemetry and feedback loop
+  telemetry:
+    capture: ["rubric scores", "validation errors", "user rating (1–5)", "time-to-produce"]
+    evaluation_method: "A/B vs last baseline using rubric total"
+    feedback_loop: "Incorporate recurring misses into scope/examples; bump version"
+
+  # 22) Agents (optional: for multi-agent workflows; safe to omit for single-agent)
+  agents:
+    - id: "planner"
+      role: "Task Decomposer"
+      responsibilities: ["clarify scope", "draft outline", "flag uncertainties"]
+      tools_allowed: ["none"]
+      inputs: []
+      outputs: ["outline.md", "open_questions"]
+      handoff_criteria: "outline.md ready"
+    - id: "researcher"
+      role: "Source Hunter"
+      responsibilities: ["gather sources", "extract facts", "rank credibility"]
+      tools_allowed: ["web"]
+      inputs: ["outline.md", "open_questions"]
+      outputs: ["facts.yaml", "citations.bib"]
+      handoff_criteria: "facts.yaml ready"
+    - id: "writer"
+      role: "Primary Author"
+      responsibilities: ["produce draft per schema", "apply tone & format"]
+      tools_allowed: ["none|code"]
+      inputs: ["facts.yaml", "citations.bib", "outline.md"]
+      outputs: ["draft.md"]
+      handoff_criteria: "draft.md ready"
+    - id: "reviewer"
+      role: "Quality & Safety Gate"
+      responsibilities: ["rubric scoring", "policy checks", "fix list & final"]
+      tools_allowed: ["none"]
+      inputs: ["draft.md"]
+      outputs: ["final.md", "rubric.json", "fixlist.md"]
+
+  # 23) Orchestration (optional: only if using multiple agents)
+  orchestration:
+    handoffs:
+      - from: "planner"   to: "researcher" on: "outline.md ready"
+      - from: "researcher" to: "writer"     on: "facts.yaml ready"
+      - from: "writer"     to: "reviewer"   on: "draft.md ready"
+    stop_conditions:
+      - "any rubric criterion <3 triggers return to writer with fixlist"
+      - "policy breach triggers return to planner to adjust scope"
+    escalation_paths:
+      - condition: "irreconcilable fact conflict"
+        action: "escalate to owner; require decision in ground_truth"
